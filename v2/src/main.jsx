@@ -10,10 +10,14 @@ const AREAS = {
   Lekki:{lat:6.4474,lon:3.4723,x:690,y:285},
 }
 const seedDeals = [
-  {id:'d1',area:'Ikeja',item:'Bakery rescue bag',seller:'Allen Avenue Bakery',was:6500,now:2500,left:6,mins:135,pickup:'8:30pm',rescues:47,stars:4.9,ready:'usually ready by 7:30pm',fresh:'Baked today · packed 6:40pm',verified:true,kg:2.4},
-  {id:'d2',area:'Yaba',item:'Fruit & veg crate',seller:'Tejuosho Fresh Stall 12',was:9000,now:3800,left:4,mins:52,pickup:'7:45pm',rescues:31,stars:4.8,ready:'usually ready by 6:50pm',fresh:'Market-fresh today · packed 6:15pm',verified:true,kg:4.1},
-  {id:'d3',area:'Lekki',item:'Restaurant surplus box',seller:'Admiralty Kitchen',was:14000,now:5500,left:3,mins:165,pickup:'9:00pm',rescues:58,stars:5.0,ready:'usually ready by 8:15pm',fresh:'Cooked this evening · packed 7:05pm',verified:true,kg:3.2},
-  {id:'d4',area:'Surulere',item:'Bread & pastry bundle',seller:'Adeniran Ogunsanya Bakery',was:5200,now:1900,left:8,mins:24,pickup:'8:00pm',rescues:22,stars:4.7,ready:'usually ready by 7:10pm',fresh:'Baked today · packed 6:55pm',verified:false,kg:1.8},
+  {id:'d5',area:'Ikeja',hood:'Ikeja GRA',cat:'Meals',item:'Jollof + chicken rescue box',seller:'Mama Put Kitchen',was:4500,now:2200,left:5,mins:95,pickup:'8:00pm',rescues:64,stars:4.9,ready:'usually ready by 7:00pm',fresh:'Cooked this evening · packed 6:30pm',verified:true,kg:1.6,km:0.8,inside:'Smoky party jollof, grilled chicken, fried plantain and a drink. Contents vary with the day\'s surplus.',img:'./images/crate-packing.webp'},
+  {id:'d6',area:'Yaba',hood:'Yaba',cat:'Bakery',item:'Croissant & pastry bag',seller:'Sabo Corner Bakery',was:3800,now:1500,left:7,mins:70,pickup:'7:30pm',rescues:39,stars:4.8,ready:'usually ready by 6:45pm',fresh:'Baked today · packed 6:20pm',verified:true,kg:0.9,km:1.4,inside:'Croissants, danishes and sweet buns from today\'s bake. Contents vary.',img:'./images/hero-market.webp'},
+  {id:'d7',area:'Lekki',hood:'Victoria Island',cat:'Groceries',item:'Yoghurt & fresh essentials',seller:'Admiralty Grocers',was:7200,now:3400,left:4,mins:150,pickup:'9:00pm',rescues:27,stars:4.7,ready:'usually ready by 8:00pm',fresh:'Chilled, in date · packed 7:10pm',verified:false,kg:2.2,km:3.1,inside:'Yoghurt pots, milk, eggs and fruit nearing date but well within it.',img:'./images/phone-pickup.webp'},
+  {id:'d8',area:'Surulere',hood:'Surulere',cat:'Meals',item:'Meat pie & small chops box',seller:'Adeniran Snacks',was:3000,now:1400,left:9,mins:40,pickup:'7:45pm',rescues:44,stars:4.8,ready:'usually ready by 6:55pm',fresh:'Fried this afternoon · packed 6:35pm',verified:true,kg:1.1,km:1.9,inside:'Meat pies, puff puff, spring rolls and samosas. Contents vary.',img:'./images/seller-portrait.webp'},
+  {id:'d1',area:'Ikeja',hood:'Allen Avenue',cat:'Bakery',km:1.2,img:'./images/hero-market.webp',inside:'Assorted breads and pastries from today\'s bake. Contents vary.',item:'Bakery rescue bag',seller:'Allen Avenue Bakery',was:6500,now:2500,left:6,mins:135,pickup:'8:30pm',rescues:47,stars:4.9,ready:'usually ready by 7:30pm',fresh:'Baked today · packed 6:40pm',verified:true,kg:2.4},
+  {id:'d2',area:'Yaba',hood:'Yaba',cat:'Groceries',km:2.4,img:'./images/crate-packing.webp',inside:'Seasonal fruit and vegetables, market-fresh today. Contents vary.',item:'Fruit & veg crate',seller:'Tejuosho Fresh Stall 12',was:9000,now:3800,left:4,mins:52,pickup:'7:45pm',rescues:31,stars:4.8,ready:'usually ready by 6:50pm',fresh:'Market-fresh today · packed 6:15pm',verified:true,kg:4.1},
+  {id:'d3',area:'Lekki',hood:'Lekki',cat:'Meals',km:4.6,img:'./images/phone-pickup.webp',inside:'Chef\'s surplus mains and sides from tonight\'s service. Contents vary.',item:'Restaurant surplus box',seller:'Admiralty Kitchen',was:14000,now:5500,left:3,mins:165,pickup:'9:00pm',rescues:58,stars:5.0,ready:'usually ready by 8:15pm',fresh:'Cooked this evening · packed 7:05pm',verified:true,kg:3.2},
+  {id:'d4',area:'Surulere',hood:'Surulere',cat:'Bakery',km:0.6,img:'./images/seller-portrait.webp',inside:'Bread loaves and pastries from today. Contents vary.',item:'Bread & pastry bundle',seller:'Adeniran Ogunsanya Bakery',was:5200,now:1900,left:8,mins:24,pickup:'8:00pm',rescues:22,stars:4.7,ready:'usually ready by 7:10pm',fresh:'Baked today · packed 6:55pm',verified:false,kg:1.8},
 ]
 const fmt = n => '₦' + n.toLocaleString('en-NG')
 const load = (k,d) => { try{ const v=localStorage.getItem('ss-'+k); return v?JSON.parse(v):d }catch(e){ return d } }
@@ -39,10 +43,15 @@ function App(){
   const [near,setNear]=useState(null)
   const [nearMsg,setNearMsg]=useState('')
   const [toast,setToast]=useState('')
-  const [seller,setSeller]=useState({name:'',area:'Ikeja',item:'',was:'',now:'',left:'5',photo:''})
+  const [seller,setSeller]=useState({name:'',area:'Ikeja',item:'',was:'3500',now:'1800',left:'6',photo:'',cat:'Meals',window:'7:00–9:00 PM'})
   const [listed,setListed]=useState('')
   const [alertMsg,setAlertMsg]=useState('')
   const [nowTick,setNowTick]=useState(Date.now())
+  const [cat,setCat]=useState('All')
+  const [hood,setHood]=useState('All Lagos')
+  const [hoodOpen,setHoodOpen]=useState(false)
+  const [detail,setDetail]=useState(null)
+  const [tab,setTab]=useState('discover')
   useEffect(()=>{const id=setInterval(()=>setNowTick(Date.now()),30000);return ()=>clearInterval(id)},[])
   useEffect(()=>{ if(!toast) return; const id=setTimeout(()=>setToast(''),6000); return ()=>clearTimeout(id) },[toast])
 
@@ -51,7 +60,7 @@ function App(){
     return {...d, held: held?holds[d.id]:null, leftNow: Math.max(0, d.left - (held?1:0))}
   }),[extra,holds,nowTick])
 
-  const shown = deals.filter(d=>!q.trim()||d.area.toLowerCase().includes(q.trim().toLowerCase())||d.item.toLowerCase().includes(q.trim().toLowerCase())||d.seller.toLowerCase().includes(q.trim().toLowerCase()))
+  const shown = deals.filter(d=>(cat==='All'||d.cat===cat||(cat==='Within 2 km'&&(d.km||9)<=2))&&(hood==='All Lagos'||d.hood===hood||d.area===hood)&&(!q.trim()||d.area.toLowerCase().includes(q.trim().toLowerCase())||(d.hood||'').toLowerCase().includes(q.trim().toLowerCase())||d.item.toLowerCase().includes(q.trim().toLowerCase())||d.seller.toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a,b)=> near ? distKm(near,AREAS[a.area])-distKm(near,AREAS[b.area]) : a.mins-b.mins)
 
   function reserve(d){
@@ -94,7 +103,7 @@ function App(){
     const was=parseInt(seller.was,10), now=parseInt(seller.now,10), left=parseInt(seller.left,10)
     if(!seller.name.trim()||!seller.item.trim()||!(was>0)||!(now>0)||now>=was||!(left>0)){
       setListed('Check the form: business name, item, a normal price, a lower rescue price, and how many bags.'); return }
-    const d={id:'u'+Date.now(),area:seller.area,item:seller.item.trim(),seller:seller.name.trim(),was,now,left,mins:120,pickup:'tonight',rescues:0,stars:0,ready:'ready when you say',fresh:'Listed just now by the seller',verified:false,kg:2,photo:seller.photo||'',mine:true}
+    const d={id:'u'+Date.now(),area:seller.area,item:seller.item.trim(),seller:seller.name.trim(),was,now,left,mins:120,pickup:'tonight',rescues:0,stars:0,ready:'ready when you say',fresh:'Listed just now by the seller',verified:false,kg:2,photo:seller.photo||'',mine:true,cat:seller.cat,hood:seller.area,km:1.0,inside:'Seller-listed surplus. Contents vary; ask the shop about allergens.',pickup:seller.window}
     const next=[d,...extra]; setExtra(next); save('listings',next)
     setListed(`Listed. Your ${d.item} is live at the top of tonight's deals in ${d.area} at ${fmt(now)}. Send it to us on WhatsApp to go fully live with buyers.`)
     setQ(''); document.getElementById('deals').scrollIntoView({behavior:'smooth'})
@@ -148,16 +157,21 @@ function App(){
       <p className="kicker dark">Tonight · live sample board</p>
       <h2>Tonight's sample deals</h2>
       <Countdown/>
+      <div className="filterbar">
+        <button type="button" className="chip darkchip" onClick={()=>setHoodOpen(true)}>Lagos • {hood} ▾</button>
+        {['All','Meals','Bakery','Groceries','Within 2 km'].map(c=><button key={c} type="button" className={'chip darkchip'+(cat===c?' on':'')} onClick={()=>setCat(c)}>{c}</button>)}
+        {q&&<button type="button" className="chip darkchip" onClick={()=>setQ('')}>✕ Clear search</button>}
+      </div>
       <div className="grid">
         {shown.map(d=><article className="card" key={d.id}>
-          <span className="tag">{d.mine?'YOUR LISTING':'SAMPLE'}</span>
-          <p className="area">{d.area}{near?` · ${distKm(near,AREAS[d.area]).toFixed(1)} km away`:''}</p>
-          <h3>{d.item}</h3>
-          {d.photo&&<img className="cardimg" src={d.photo} alt={`Photo of ${d.item} from ${d.seller}`}/>}
+          <span className="tag">{d.mine?'YOUR LISTING':'SAMPLE'}</span><span className="disc">−{Math.round((1-d.now/d.was)*100)}%</span>
+          {(d.photo||d.img)&&<button type="button" className="imgbtn" onClick={()=>setDetail(d)} aria-label={'View '+d.item}><img className="cardimg" src={d.photo||d.img} alt={d.item+' from '+d.seller} loading="lazy"/></button>}
+          <p className="area">{d.hood||d.area} · {d.cat||'Meals'}{near?` · ${distKm(near,AREAS[d.area]).toFixed(1)} km away`:(d.km?` · ${d.km} km`:'' )}</p>
+          <h3><button type="button" className="titlebtn" onClick={()=>setDetail(d)}>{d.item}</button></h3>
           <p className="sellerline">{d.seller} {d.verified&&<span className="verified" title="Kitchen visited and checked by SurplusScout">✓ Verified seller</span>}</p>
           <p className="trust">{d.rescues>0?`${d.rescues} rescues · ${d.stars.toFixed(1)} stars · ${d.ready}`:'New seller · first listing tonight'}</p>
           <p className="fresh">{d.fresh}</p>
-          <p className="price"><s>{fmt(d.was)}</s> {fmt(d.now)}</p>
+          <p className="price"><s>{fmt(d.was)}</s> {fmt(d.now)} <span className="save">You save {fmt(d.was-d.now)}</span></p>
           <p><span className="dot" style={{background:pinColour(d.mins)}} aria-hidden="true"></span>{d.leftNow} left · pickup by {d.pickup} · {pinLabel(d.mins).toLowerCase()}</p>
           {d.held
             ? <div className="holdbox"><strong>Held for you · code {d.held.code}</strong><span>Show this code at pickup, pay {fmt(d.now)} there. Hold ends {new Date(d.held.until).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}.</span>
@@ -166,7 +180,7 @@ function App(){
             : <button type="button" className="btn" disabled={d.leftNow<=0} onClick={()=>reserve(d)}>{d.leftNow<=0?'Sold out':'Reserve · hold 30 min'}</button>}
         </article>)}
       </div>
-      {shown.length===0&&<p className="empty">No sample deals in “{q}” yet. Try Ikeja, Yaba, Lekki or Surulere, or <a href={`https://wa.me/${WA}?text=${encodeURIComponent('Hi SurplusScout, please add my area')}`}>ask us to add your area on WhatsApp</a>.</p>}
+      {shown.length===0&&<div className="empty"><h3>No rescues match that yet</h3><p>Try another area or category.</p><button type="button" className="btn" onClick={()=>{setQ('');setCat('All');setHood('All Lagos')}}>Clear all filters</button></div>}
       {q&&shown.length>0&&<p className="empty">Showing {shown.length} sample deal{shown.length>1?'s':''} for “{q}”. <button type="button" className="linkbtn" onClick={()=>setQ('')}>Show all areas</button></p>}
     </section>
 
@@ -187,6 +201,14 @@ function App(){
       </svg>
       <div className="legend"><span><i style={{background:'#16a34a'}}></i>Over 2 hours</span><span><i style={{background:'#f59e0b'}}></i>Under 2 hours</span><span><i style={{background:'#dc2626'}}></i>Under 30 minutes</span></div>
       <p className="lede">Pins are coloured by time left before closing. The number is bags remaining.</p>
+    </section>
+
+    <section className="section" id="reserved">
+      <p className="kicker dark">Your pickups</p><h2>Reserved</h2>
+      <p>Show the code at the counter during the pickup window.</p>
+      {deals.filter(d=>d.held).length===0
+        ? <div className="empty"><h3>Nothing reserved yet</h3><p>Reserve a bag and your pickup code will live here.</p><a className="btn" href="#deals">Browse tonight's deals</a></div>
+        : <div className="grid">{deals.filter(d=>d.held).map(d=><article className="card" key={d.id}><p className="area">{d.hood||d.area}</p><h3>{d.item}</h3><p>{d.seller} · pickup by {d.pickup}</p><p className="price">{fmt(d.now)}</p><div className="holdbox"><strong>Pickup code {d.held.code}</strong><span>Hold ends {new Date(d.held.until).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Pay at the counter.</span></div></article>)}</div>}
     </section>
 
     <section className="section" id="areas">
@@ -223,6 +245,9 @@ function App(){
         <label>Normal price (₦)<input inputMode="numeric" value={seller.was} onChange={e=>setSeller({...seller,was:e.target.value.replace(/[^0-9]/g,'')})} placeholder="6500"/></label>
         <label>Rescue price (₦)<input inputMode="numeric" value={seller.now} onChange={e=>setSeller({...seller,now:e.target.value.replace(/[^0-9]/g,'')})} placeholder="2500"/></label>
         <label>Bags available<input inputMode="numeric" value={seller.left} onChange={e=>setSeller({...seller,left:e.target.value.replace(/[^0-9]/g,'')})}/></label>
+        <div><span className="flabel">Category</span><div className="chips">{['Meals','Bakery','Groceries'].map(c=><button key={c} type="button" className={'chip'+(seller.cat===c?' on':'')} onClick={()=>setSeller({...seller,cat:c})}>{c}</button>)}</div></div>
+        <div><span className="flabel">Pickup window</span><div className="chips">{['5:30–8:00 PM','7:00–9:00 PM','8:00–10:00 PM'].map(w=><button key={w} type="button" className={'chip'+(seller.window===w?' on':'')} onClick={()=>setSeller({...seller,window:w})}>{w}</button>)}</div></div>
+        {parseInt(seller.was)>0&&parseInt(seller.now)>0&&parseInt(seller.now)<parseInt(seller.was)&&<p className="discbanner">{Math.round((1-parseInt(seller.now)/parseInt(seller.was))*100)}% discount — strong rescue deal for tonight</p>}
         <label>Photo of the actual bag<input type="file" accept="image/*" onChange={onPhoto}/></label>
         {seller.photo&&<img className="cardimg" src={seller.photo} alt="Your surplus bag photo preview"/>}
         <button className="btn big" type="submit">List it now</button>
@@ -243,6 +268,30 @@ function App(){
       <a className="btn big" href={`https://wa.me/${WA}?text=${encodeURIComponent('Hi SurplusScout, show me surplus deals near me')}`}>Get deals on WhatsApp</a>
       <p>SurplusScout Lagos · Demo with sample listings · Built in Lagos</p>
     </footer>
+    {hoodOpen&&<div className="sheetwrap" role="dialog" aria-modal="true" aria-label="Choose your neighbourhood" onClick={()=>setHoodOpen(false)}>
+      <div className="sheet" onClick={e=>e.stopPropagation()}><h3>Choose your neighbourhood</h3>
+      <div className="chips darkchips">{['All Lagos','Ikeja GRA','Allen Avenue','Ikeja','Opebi','Maryland','Yaba','Surulere','Victoria Island','Lekki'].map(h=><button key={h} type="button" className={'chip'+(hood===h?' on':'')} onClick={()=>{setHood(h);setHoodOpen(false);document.getElementById('deals').scrollIntoView({behavior:'smooth'})}}>{h}</button>)}</div>
+      <button type="button" className="btn ghost" onClick={()=>setHoodOpen(false)}>Close</button></div></div>}
+    {detail&&<div className="sheetwrap" role="dialog" aria-modal="true" aria-label={detail.item} onClick={()=>setDetail(null)}>
+      <div className="sheet detail" onClick={e=>e.stopPropagation()}>
+      <button type="button" className="backbtn" onClick={()=>setDetail(null)}>← Back</button>
+      {(detail.photo||detail.img)&&<img className="detailimg" src={detail.photo||detail.img} alt={detail.item}/>}
+      <p className="area">{detail.hood||detail.area} · {detail.cat||'Meals'}{detail.km?` · ${detail.km} km`:''}</p>
+      <h3>{detail.item}</h3><p className="sellerline">{detail.seller} {detail.verified&&<span className="verified">✓ Verified seller</span>}</p>
+      <p className="trust">{detail.rescues>0?`${detail.rescues} rescues · ${detail.stars.toFixed(1)} stars`:''} · {detail.fresh}</p>
+      <p className="price"><s>{fmt(detail.was)}</s> {fmt(detail.now)} <span className="save">You save {fmt(detail.was-detail.now)} (−{Math.round((1-detail.now/detail.was)*100)}%)</span></p>
+      <div className="holdbox"><strong>Pickup window: by {detail.pickup}</strong><span>Show your pickup code at the counter. {detail.leftNow} left.</span></div>
+      <h4>What's inside</h4><p>{detail.inside||'Surplus from tonight. Contents vary.'}</p>
+      <h4>Good to know</h4><p>Contents vary with the day's surplus. Allergens: ask the shop. Pay at pickup, no payment taken here.</p>
+      {detail.held
+        ? <p className="holdbox"><strong>Held for you · code {detail.held.code}</strong></p>
+        : <button type="button" className="btn big" onClick={()=>{reserve(detail);setDetail(null)}}>Reserve for pickup · {fmt(detail.now)}</button>}
+      </div></div>}
+    <nav className="bottomnav" aria-label="Main">
+      <a href="#deals" className={tab==='discover'?'on':''} onClick={()=>setTab('discover')}>🧭<span>Discover</span></a>
+      <a href="#reserved" className={tab==='reserved'?'on':''} onClick={()=>setTab('reserved')}>🧾<span>Reserved{deals.filter(d=>d.held).length?` (${deals.filter(d=>d.held).length})`:''}</span></a>
+      <a href="#sellers" className={tab==='sell'?'on':''} onClick={()=>setTab('sell')}>🏪<span>Sell</span></a>
+    </nav>
   </main>
 }
 createRoot(document.getElementById('root')).render(<App/>); requestAnimationFrame(()=>{const l=document.getElementById('loader'); if(l) l.remove()})
