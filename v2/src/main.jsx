@@ -365,6 +365,25 @@ function App(){
       </div>
     </section>
 
+
+    <section className="section" id="legal">
+      <p className="kicker dark">Trust</p><h2>Terms, privacy and food safety</h2>
+      <div className="grid">
+        <article className="card"><h3>Terms of use</h3>
+          <p>SurplusScout is a marketplace. Partner shops list food they did not sell in time at a lower price; you reserve it and collect from the shop. When you order, you buy from the shop. The shop is responsible for the food. SurplusScout runs the platform and takes a 15% commission on rescued sales. Joining is free for sellers and buyers.</p>
+          <p>One account per person. Do not resell rescue bags, hold food you do not mean to collect, or cause trouble for shops or other customers. Repeated no-shows may switch your account to pay-online-only.</p>
+          <p>Prices are in naira and include everything. Pay online through Paystack, or pay a small deposit online and the rest in cash where the shop allows it.</p>
+        </article>
+        <article className="card"><h3>Privacy</h3>
+          <p>We collect only what pickup needs: your name, phone or WhatsApp number, area follows, reservations and pickup codes. Seller payout details are used only to pay sellers. We do not sell personal data. You can ask us to delete your profile and history at any time.</p>
+        </article>
+        <article className="card"><h3>Seller food-safety agreement</h3>
+          <p>By listing, a seller agrees: food is freshly prepared or properly stored, never scrap or plate leftovers; packed and safe-until times are honest; allergen information is stated where known; items past their safe-until time are withdrawn, not sold; the kitchen can be visited for verification before the verified badge is granted.</p>
+          <p>Shops are responsible for their food, prices, item details, dates and food-safety rules. SurplusScout may remove listings or sellers that break this agreement.</p>
+        </article>
+      </div>
+    </section>
+
     <section className="section">
       <h2>Questions</h2>
       <details><summary>Are these real deals?</summary><p>Not yet. This is a demo with sample listings so sellers and buyers can see the experience. Real listings will replace them area by area. Everything on this page works: search, near me, reserve holds, follows and seller listing.</p></details>
