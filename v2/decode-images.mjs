@@ -1,0 +1,1 @@
+import fs from 'fs';for(const f of fs.readdirSync('public/images')){if(f.endsWith('.b64'))fs.writeFileSync('public/images/'+f.slice(0,-4),Buffer.from(fs.readFileSync('public/images/'+f,'utf8'),'base64'))}

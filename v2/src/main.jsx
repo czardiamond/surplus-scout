@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import * as THREE from 'three'
 import './style.css'
 
 const deals = [
@@ -12,11 +11,11 @@ const deals = [
 
 function Scene(){
   const ref = useRef(null)
-  useEffect(()=>{
+  useEffect(()=>{ let cleanup; (async()=>{ const THREE = await import('three'); if(!ref.current) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const weak = (navigator.deviceMemory||4) <= 2 || (navigator.hardwareConcurrency||4) <= 2
     if(reduced || weak || !ref.current) return
-    const renderer = new THREE.WebGLRenderer({canvas:ref.current, antialias:true, alpha:true})
+    let renderer; try{ renderer = new THREE.WebGLRenderer({canvas:ref.current, antialias:true, alpha:true}) }catch(e){ return }
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x1a1207, 9, 26)
@@ -69,7 +68,8 @@ function Scene(){
       crate.rotation.y = p*1.4
       renderer.render(scene,cam); raf=requestAnimationFrame(tick)
     }; tick()
-    return ()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('scroll',onScroll);renderer.dispose()}
+    cleanup=()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('scroll',onScroll);renderer.dispose()}
+    })(); return ()=>cleanup&&cleanup()
   },[])
   return <canvas ref={ref} className="scene" aria-hidden="true"/>
 }
@@ -86,6 +86,7 @@ function App(){
     <header className="nav"><a className="brand" href="#top">SurplusScout</a><nav><a href="#deals">Deals</a><a href="#areas">Areas</a><a href="#sellers">Sell surplus</a></nav><a className="btn small" href="https://wa.me/2349133227445?text=Hi%20SurplusScout%2C%20I%20want%20surplus%20deals%20near%20me">WhatsApp</a></header>
 
     <section className="hero" id="top">
+      <img className="hero-img" src="./images/hero-market.webp" alt="Lagos market stall at golden hour with bread, oranges and greens" fetchPriority="high"/>
       <Scene/>
       <div className="hero-copy">
         <p className="kicker">Lagos · golden hour</p>
@@ -104,6 +105,7 @@ function App(){
     <div className="marquee" aria-hidden="true"><div>Ikeja ✦ Yaba ✦ Lekki ✦ Surulere ✦ Ajah ✦ Ikorodu ✦ Festac ✦ Maryland ✦ Ikeja ✦ Yaba ✦ Lekki ✦ Surulere ✦ Ajah ✦ Ikorodu ✦ Festac ✦ Maryland ✦</div></div>
 
     <section className="section" id="deals">
+      <img className="wide-img" src="./images/crate-packing.webp" alt="Hands packing bread and oranges into a surplus crate at dusk" loading="lazy"/>
       <p className="kicker dark">Scene two · the crate opens</p>
       <h2>Tonight's sample deals</h2>
       <Countdown/>
@@ -126,12 +128,12 @@ function App(){
       <div><p className="kicker dark">Scene four · phone deal</p><h2>Reserve in one tap</h2>
       <p>See a deal, tap WhatsApp, agree pickup, pay the seller at collection. No app download, works on low-cost Android and weak connections.</p>
       <ul className="steps"><li>Scout surplus near you</li><li>Reserve before the timer ends</li><li>Pick up before closing</li></ul></div>
-      <div className="phone" aria-label="Sample phone showing a reserved deal"><p className="area">IKEJA · SAMPLE</p><h3>Bakery rescue bag</h3><p className="price">₦2,500</p><p>Pickup by 8:30pm</p><span className="reserved">Reserved ✓</span></div>
+      <img className="side-img" src="./images/phone-pickup.webp" alt="Customer picking up a surplus grocery bag in a Lagos bakery" loading="lazy"/><div className="phone" aria-label="Sample phone showing a reserved deal"><p className="area">IKEJA · SAMPLE</p><h3>Bakery rescue bag</h3><p className="price">₦2,500</p><p>Pickup by 8:30pm</p><span className="reserved">Reserved ✓</span></div>
     </section>
 
     <section className="section darksec" id="sellers">
       <p className="kicker">Scene five · seller story</p><h2>Sell what would go to waste</h2>
-      <blockquote>“At closing time the shelf still has good food. SurplusScout turns that shelf into tonight's sales instead of tomorrow's waste.”</blockquote>
+      <img className="side-img seller" src="./images/seller-portrait.webp" alt="Market seller smiling beside her stall at golden hour" loading="lazy"/><blockquote>“At closing time the shelf still has good food. SurplusScout turns that shelf into tonight's sales instead of tomorrow's waste.”</blockquote>
       <p className="note light">Illustrative seller story for this demo, not a real testimonial.</p>
       <a className="btn" href="https://wa.me/2349133227445?text=Hi%20SurplusScout%2C%20I%20want%20to%20list%20surplus%20food">List your surplus</a>
     </section>
@@ -150,4 +152,4 @@ function App(){
     </footer>
   </main>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(<App/>); requestAnimationFrame(()=>{const l=document.getElementById('loader'); if(l) l.remove()})
