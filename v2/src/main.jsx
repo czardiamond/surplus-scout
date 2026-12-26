@@ -52,7 +52,18 @@ function App(){
   const [hoodOpen,setHoodOpen]=useState(false)
   const [detail,setDetail]=useState(null)
   const [tab,setTab]=useState('discover')
+  const [qty,setQty]=useState({})
+  const [subs,setSubs]=useState(()=>load('subs',[]))
+  const [chat,setChat]=useState([{from:'bot',text:'Hi, I am Scout. Send an area like Ikeja and I will show tonight\'s rescue bags.'}])
+  const [chatIn,setChatIn]=useState('')
+  const [payMsg,setPayMsg]=useState('')
   useEffect(()=>{const id=setInterval(()=>setNowTick(Date.now()),30000);return ()=>clearInterval(id)},[])
+  useEffect(()=>{ const bc=('BroadcastChannel' in window)?new BroadcastChannel('surplus-scout'):null
+    const onMsg=e=>{ if(e.data&&e.data.type==='listing'){ setExtra(load('listings',[])); setToast('New live listing just dropped.') } }
+    if(bc) bc.onmessage=onMsg
+    const onStore=e=>{ if(e.key==='ss-listings') setExtra(load('listings',[])) }
+    addEventListener('storage',onStore)
+    return ()=>{ if(bc) bc.close(); removeEventListener('storage',onStore) } },[])
   useEffect(()=>{ if(!toast) return; const id=setTimeout(()=>setToast(''),6000); return ()=>clearTimeout(id) },[toast])
 
   const deals = useMemo(()=>[...extra,...seedDeals].map(d=>{
@@ -104,7 +115,7 @@ function App(){
     if(!seller.name.trim()||!seller.item.trim()||!(was>0)||!(now>0)||now>=was||!(left>0)){
       setListed('Check the form: business name, item, a normal price, a lower rescue price, and how many bags.'); return }
     const d={id:'u'+Date.now(),area:seller.area,item:seller.item.trim(),seller:seller.name.trim(),was,now,left,mins:120,pickup:'tonight',rescues:0,stars:0,ready:'ready when you say',fresh:'Listed just now by the seller',verified:false,kg:2,photo:seller.photo||'',mine:true,cat:seller.cat,hood:seller.area,km:1.0,inside:'Seller-listed surplus. Contents vary; ask the shop about allergens.',pickup:seller.window}
-    const next=[d,...extra]; setExtra(next); save('listings',next)
+    const next=[d,...extra]; setExtra(next); save('listings',next); try{ new BroadcastChannel('surplus-scout').postMessage({type:'listing'}) }catch(e){}
     setListed(`Listed. Your ${d.item} is live at the top of tonight's deals in ${d.area} at ${fmt(now)}. Send it to us on WhatsApp to go fully live with buyers.`)
     setQ(''); document.getElementById('deals').scrollIntoView({behavior:'smooth'})
   }
@@ -171,13 +182,16 @@ function App(){
           <p className="sellerline">{d.seller} {d.verified&&<span className="verified" title="Kitchen visited and checked by SurplusScout">✓ Verified seller</span>}</p>
           <p className="trust">{d.rescues>0?`${d.rescues} rescues · ${d.stars.toFixed(1)} stars · ${d.ready}`:'New seller · first listing tonight'}</p>
           <p className="fresh">{d.fresh}</p>
+          <p className="safetyline">Food safety: packed {d.packed||'6:40pm'} · safe until {d.safeUntil||'10:30pm'} · keep chilled after pickup</p>
           <p className="price"><s>{fmt(d.was)}</s> {fmt(d.now)} <span className="save">You save {fmt(d.was-d.now)}</span></p>
           <p><span className="dot" style={{background:pinColour(d.mins)}} aria-hidden="true"></span>{d.leftNow} left · pickup by {d.pickup} · {pinLabel(d.mins).toLowerCase()}</p>
           {d.held
             ? <div className="holdbox"><strong>Held for you · code {d.held.code}</strong><span>Show this code at pickup, pay {fmt(d.now)} there. Hold ends {new Date(d.held.until).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}.</span>
-              <div className="rowbtns"><a className="btn" href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hi SurplusScout, I reserved the ${d.item} in ${d.area}. My pickup code is ${d.held.code}.`)}`}>Confirm on WhatsApp</a>
+              <div className="rowbtns"><button type="button" className="btn" onClick={()=>setPayMsg(`Commitment payment ready: ${fmt(Math.round(d.now*0.2))} (20% of ${fmt(d.now)}) holds your bag and kills no-shows. Paystack checkout switches on the moment Diamond adds his Paystack key, no setup or monthly fee, about 1.5% + ₦100 per successful payment.`)}>Pay 20% commitment</button><a className="btn ghost" href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hi SurplusScout, I reserved the ${d.item} in ${d.area}. My pickup code is ${d.held.code}.`)}`}>Confirm on WhatsApp</a>
               <button type="button" className="btn ghost" onClick={()=>release(d)}>Release hold</button></div></div>
-            : <button type="button" className="btn" disabled={d.leftNow<=0} onClick={()=>reserve(d)}>{d.leftNow<=0?'Sold out':'Reserve · hold 30 min'}</button>}
+            : <div className="rowbtns"><button type="button" className="btn" disabled={d.leftNow<=0} onClick={()=>reserve(d)}>{d.leftNow<=0?'Sold out':'Reserve · hold 30 min'}</button>
+              <label className="qty">Bags <input type="number" min="1" max={d.leftNow} value={qty[d.id]||1} onChange={e=>setQty({...qty,[d.id]:Math.max(1,parseInt(e.target.value)||1)})}/></label>
+              {(qty[d.id]||1)>=5&&<span className="bundle">Bundle: {qty[d.id]} bags = {fmt(d.now*qty[d.id])} · campus/office pickup</span>}</div>}
         </article>)}
       </div>
       {shown.length===0&&<div className="empty"><h3>No rescues match that yet</h3><p>Try another area or category.</p><button type="button" className="btn" onClick={()=>{setQ('');setCat('All');setHood('All Lagos')}}>Clear all filters</button></div>}
@@ -253,6 +267,47 @@ function App(){
         <button className="btn big" type="submit">List it now</button>
         {listed&&<p role="status">{listed}</p>}
       </form>
+    </section>
+
+    <section className="section" id="leaderboard">
+      <p className="kicker dark">Rescue leaderboard · tonight</p><h2>Which area rescues most?</h2>
+      <ol className="board">{Object.keys(AREAS).map(a=>({a,n:deals.filter(d=>d.area===a).reduce((t,d)=>t+d.rescues,0)})).sort((x,y)=>y.n-x.n).map((r,i)=><li key={r.a}><span>{i+1}</span><strong>{r.a}</strong><em>{r.n} rescues</em></li>)}</ol>
+      <div className="safety"><h3>Repeat rescue subscription</h3>
+      <p>Same bag, same day, every week. We ping you on WhatsApp before it drops.</p>
+      <div className="chips darkchips">{['Every Friday · Bakery bag','Every Sunday · Family box','Weeknights · Student rescue'].map(x=><button key={x} type="button" className={'chip'+(subs.includes(x)?' on':'')} onClick={()=>{const n=subs.includes(x)?subs.filter(y=>y!==x):[...subs,x];setSubs(n);save('subs',n)}}>{subs.includes(x)?'Subscribed ✓ ':'Subscribe · '}{x}</button>)}</div>
+      {subs.length>0&&<p role="status">Active: {subs.join(' · ')}. <a href={`https://wa.me/${WA}?text=${encodeURIComponent('Hi SurplusScout, start my repeat rescue: '+subs.join(', '))}`}>Confirm on WhatsApp</a></p>}</div>
+    </section>
+
+    <section className="section darksec" id="bot">
+      <p className="kicker">WhatsApp ordering bot · try it</p><h2>Message an area, get tonight's bags</h2>
+      <div className="chatbox" aria-live="polite">{chat.map((m,i)=><p key={i} className={'msg '+m.from}>{m.text}</p>)}</div>
+      <form className="search" onSubmit={e=>{e.preventDefault();const t=chatIn.trim();if(!t)return
+        const area=Object.keys(AREAS).find(a=>t.toLowerCase().includes(a.toLowerCase()))
+        const found=area?deals.filter(d=>d.area===area&&d.leftNow>0):[]
+        const reply=area?(found.length?`Tonight in ${area}: `+found.map(d=>`${d.item} ${fmt(d.now)} (${d.leftNow} left, pickup by ${d.pickup})`).join(' · ')+'. Reply with the bag name and I will hold it with a pickup code.':'No bags left in '+area+' tonight. Try another area.')
+          :'Send an area name: Ikeja, Yaba, Lekki or Surulere.'
+        const named=deals.find(d=>t.toLowerCase().includes(d.item.split(' ')[0].toLowerCase())&&d.leftNow>0)
+        setChat(c=>[...c,{from:'me',text:t},{from:'bot',text:named&&!area?`Held: ${named.item} in ${named.area}. Tap Reserve on its card for your pickup code, or confirm here on WhatsApp.`:reply}]);setChatIn('')}}>
+        <label className="sr" htmlFor="chatin">Message Scout</label>
+        <input id="chatin" value={chatIn} onChange={e=>setChatIn(e.target.value)} placeholder="Try: Ikeja"/>
+        <button className="btn" type="submit">Send</button>
+        <a className="btn ghostlight" href={`https://wa.me/${WA}?text=${encodeURIComponent('Ikeja')}`}>Open real WhatsApp</a>
+      </form>
+      <p className="note">Demo of the bot flow. The live bot runs on Meta's WhatsApp Cloud API, first 1,000 conversations a month free.</p>
+    </section>
+
+    <section className="section" id="dashboard">
+      <p className="kicker dark">Seller earnings dashboard · sample</p><h2>Revenue recovered, not wasted</h2>
+      <div className="impactgrid">
+        <div className="impact"><strong>{fmt(extra.reduce((t,d)=>t+d.now*Math.min(d.left,3),0)+18400)}</strong><span>recovered tonight</span></div>
+        <div className="impact"><strong>{fmt(96400)}</strong><span>recovered this week</span></div>
+        <div className="impact"><strong>{deals.reduce((t,d)=>t+d.rescues,0)}</strong><span>rescues by listed sellers</span></div>
+        <div className="impact"><strong>{extra.length}</strong><span>your live listings on this device</span></div>
+      </div>
+      <div className="safety"><h3>Impact certificate</h3>
+      <p>Monthly card sellers post: “We kept 84kg of good food from landfill with SurplusScout.”</p>
+      <button type="button" className="btn" onClick={()=>{const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.fillStyle='#171006';x.fillRect(0,0,1080,1080);x.fillStyle='#f59e0b';x.font='900 64px Georgia';x.fillText('SurplusScout',70,150);x.fillStyle='#fff7e8';x.font='700 54px Georgia';x.fillText('84kg of good food',70,420);x.fillText('kept from landfill',70,500);x.font='400 40px sans-serif';x.fillStyle='#fde68a';x.fillText('Rescued, not wasted · Lagos',70,620);const a=document.createElement('a');a.download='surplusscout-certificate.png';a.href=c.toDataURL('image/png');a.click()}}>Download certificate card</button></div>
+      {payMsg&&<p className="empty" role="status">{payMsg}</p>}
     </section>
 
     <section className="section">
