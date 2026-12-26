@@ -57,6 +57,11 @@ function App(){
   const [chat,setChat]=useState([{from:'bot',text:'Hi, I am Scout. Send an area like Ikeja and I will show tonight\'s rescue bags.'}])
   const [chatIn,setChatIn]=useState('')
   const [payMsg,setPayMsg]=useState('')
+  const [sellerProfile,setSellerProfile]=useState(()=>load('sellerProfile',null))
+  const [buyer,setBuyer]=useState(()=>load('buyer',null))
+  const [auth,setAuth]=useState({phone:'',code:'',sent:'',name:'',bank:'',acct:''})
+  const [authMsg,setAuthMsg]=useState('')
+  const [approvals,setApprovals]=useState(()=>load('approvals',{}))
   useEffect(()=>{const id=setInterval(()=>setNowTick(Date.now()),30000);return ()=>clearInterval(id)},[])
   useEffect(()=>{ const bc=('BroadcastChannel' in window)?new BroadcastChannel('surplus-scout'):null
     const onMsg=e=>{ if(e.data&&e.data.type==='listing'){ setExtra(load('listings',[])); setToast('New live listing just dropped.') } }
@@ -85,6 +90,7 @@ function App(){
     setStreak(st); save('streak',st)
     const im = {bags:impact.bags+1, saved:impact.saved+(d.was-d.now), kg:Math.round((impact.kg+d.kg)*10)/10}
     setImpact(im); save('impact',im)
+    if(!buyer){ const b={id:'buyer-'+Date.now(),created:new Date().toISOString(),rescues:1}; setBuyer(b); save('buyer',b) }
     setToast(`Held for 30 minutes. Pickup code ${code}. Show it at ${d.seller}, pay ${fmt(d.now)} at collection.`)
   }
   function release(d){
@@ -308,6 +314,49 @@ function App(){
       <p>Monthly card sellers post: “We kept 84kg of good food from landfill with SurplusScout.”</p>
       <button type="button" className="btn" onClick={()=>{const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.fillStyle='#171006';x.fillRect(0,0,1080,1080);x.fillStyle='#f59e0b';x.font='900 64px Georgia';x.fillText('SurplusScout',70,150);x.fillStyle='#fff7e8';x.font='700 54px Georgia';x.fillText('84kg of good food',70,420);x.fillText('kept from landfill',70,500);x.font='400 40px sans-serif';x.fillStyle='#fde68a';x.fillText('Rescued, not wasted · Lagos',70,620);const a=document.createElement('a');a.download='surplusscout-certificate.png';a.href=c.toDataURL('image/png');a.click()}}>Download certificate card</button></div>
       {payMsg&&<p className="empty" role="status">{payMsg}</p>}
+    </section>
+
+    <section className="section" id="profile">
+      <p className="kicker dark">Profiles</p><h2>Sellers get a profile. Buyers barely need one.</h2>
+      <div className="grid">
+        <article className="card"><h3>Seller profile</h3>
+        {sellerProfile
+          ? <div><p className="sellerline">{sellerProfile.name} {approvals[sellerProfile.phone]&&<span className="verified">✓ Verified seller</span>}</p>
+            <p>{sellerProfile.area} · {sellerProfile.phone}</p>
+            <p>Payout: {sellerProfile.bank} ····{String(sellerProfile.acct).slice(-4)}</p>
+            <p>Trust score builds with every rescue. Earnings show in your dashboard above.</p>
+            <button type="button" className="btn ghost" onClick={()=>{setSellerProfile(null);save('sellerProfile',null)}}>Sign out</button></div>
+          : <form className="mini-form" onSubmit={e=>{e.preventDefault()
+              if(!auth.sent){ if(auth.phone.replace(/[^0-9]/g,'').length<10){setAuthMsg('Enter a valid phone number.');return}
+                const code=String(Math.floor(1000+Math.random()*9000)); setAuth({...auth,sent:code}); setAuthMsg(`Demo code ${code}. In live mode this arrives by WhatsApp/SMS through Supabase phone auth.`); return }
+              if(auth.code!==auth.sent){setAuthMsg('That code does not match. Try again.');return}
+              if(!auth.name.trim()||!auth.bank.trim()||auth.acct.replace(/[^0-9]/g,'').length<10){setAuthMsg('Add business name, bank and a 10-digit account number.');return}
+              const prof={name:auth.name.trim(),phone:auth.phone,area:seller.area,bank:auth.bank.trim(),acct:auth.acct}
+              setSellerProfile(prof); save('sellerProfile',prof); setAuthMsg('Seller profile created. List tonight\'s surplus above.') }}>
+            <label>Phone number<input inputMode="tel" value={auth.phone} onChange={e=>setAuth({...auth,phone:e.target.value})} placeholder="0803 000 0000"/></label>
+            {auth.sent&&<><label>4-digit code<input inputMode="numeric" value={auth.code} onChange={e=>setAuth({...auth,code:e.target.value.replace(/[^0-9]/g,'').slice(0,4)})}/></label>
+            <label>Business name<input value={auth.name} onChange={e=>setAuth({...auth,name:e.target.value})} placeholder="Allen Avenue Bakery"/></label>
+            <label>Bank<input value={auth.bank} onChange={e=>setAuth({...auth,bank:e.target.value})} placeholder="GTBank"/></label>
+            <label>Account number<input inputMode="numeric" value={auth.acct} onChange={e=>setAuth({...auth,acct:e.target.value.replace(/[^0-9]/g,'').slice(0,10)})}/></label></>}
+            <button type="submit" className="btn">{auth.sent?'Create seller profile':'Send phone code'}</button>
+            {authMsg&&<p role="status">{authMsg}</p>}</form>}
+        </article>
+        <article className="card"><h3>Buyer profile</h3>
+        {buyer
+          ? <div><p className="sellerline">Rescue profile active</p><p>{streak.count} rescues this month · {level}</p>
+            <p>Following: {follows.length?follows.join(', '):'no areas yet'} · Subscriptions: {subs.length||0}</p>
+            <p>Created automatically at your first reserve. No password, ever. Your WhatsApp number is your identity.</p></div>
+          : <p>No signup wall. Reserve your first bag and your profile creates itself: pickup codes, streaks, follows and subscriptions saved to it. Name and WhatsApp number only.</p>}
+        </article>
+        <article className="card"><h3>Admin · Diamond's view</h3>
+          <p>{deals.length} live listings · {deals.filter(d=>d.held).length} active holds · {extra.length} seller listings on this device</p>
+          {sellerProfile
+            ? <div><p>{sellerProfile.name} ({sellerProfile.area}) {approvals[sellerProfile.phone]?'· verified ✓':'· awaiting verification'}</p>
+              <button type="button" className="btn" onClick={()=>{const n={...approvals,[sellerProfile.phone]:!approvals[sellerProfile.phone]};setApprovals(n);save('approvals',n)}}>{approvals[sellerProfile.phone]?'Remove verified badge':'Approve verified badge'}</button></div>
+            : <p>No seller profile on this device yet. Create one and approve its verified badge here. In live mode this lists every seller and order from Supabase.</p>}
+          <p className="trust">Orders: {deals.filter(d=>d.held).map(d=>`${d.item} · ${d.held.code}`).join(' · ')||'none yet'}</p>
+        </article>
+      </div>
     </section>
 
     <section className="section">

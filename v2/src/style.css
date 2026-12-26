@@ -119,3 +119,6 @@ body{padding-bottom:5.5rem}
 .msg{margin:0;padding:.8rem 1rem;border-radius:18px;max-width:85%;line-height:1.45}
 .msg.bot{background:#fff7e8;color:#231603;justify-self:start}
 .msg.me{background:#16a34a;color:#fff;justify-self:end}
+.mini-form{display:grid;gap:.8rem}
+.mini-form label{display:grid;gap:.3rem;font-weight:700}
+.mini-form input{padding:.8rem 1rem;border-radius:14px;border:2px solid #f59e0b;font:inherit;background:#fff;color:#171006;min-height:48px;width:100%}

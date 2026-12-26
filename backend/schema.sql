@@ -16,3 +16,21 @@ create table if not exists reservations (
 );
 alter table reservations enable row level security;
 create policy "insert reservation" on reservations for insert with check (true);
+create table if not exists seller_profiles (
+  id uuid primary key default gen_random_uuid(),
+  phone text unique not null, name text not null, area text,
+  bank text, account_last4 text, verified boolean default false,
+  rescues int default 0, stars numeric default 0,
+  created_at timestamptz default now()
+);
+alter table seller_profiles enable row level security;
+create policy "public read sellers" on seller_profiles for select using (true);
+create policy "seller insert own" on seller_profiles for insert with check (true);
+create table if not exists buyer_profiles (
+  id uuid primary key default gen_random_uuid(),
+  phone text unique, rescues int default 0,
+  follows text[] default '{}', subscriptions text[] default '{}',
+  created_at timestamptz default now()
+);
+alter table buyer_profiles enable row level security;
+create policy "buyer insert own" on buyer_profiles for insert with check (true);
