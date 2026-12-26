@@ -57,3 +57,11 @@ details{border-top:2px solid #f59e0b;padding:1rem 0;font-size:1.1rem}summary{fon
 @media(max-width:700px){.side-img{height:420px}.wide-img{height:300px}}
 
 .wide-img{display:block;margin-left:auto;margin-right:auto;max-width:1100px}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1rem}
+.chip{background:rgba(255,247,232,.12);color:#fff7e8;border:2px solid rgba(251,191,36,.7);border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.chip.on{background:#f59e0b;color:#171006}
+.empty{margin-top:1.4rem;font-size:1.05rem}
+.linkbtn{background:none;border:0;color:#b45309;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.lagosmap{width:100%;max-width:900px;display:block;margin:1rem auto 2rem;background:linear-gradient(180deg,#1d2b1f,#14231a);border:2px solid rgba(245,158,11,.5);border-radius:28px}
+.section{padding:3.5rem 1.4rem}
+.hero{min-height:92svh}

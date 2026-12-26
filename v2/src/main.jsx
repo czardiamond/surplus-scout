@@ -82,21 +82,23 @@ function Countdown(){
 }
 
 function App(){
+  const [q,setQ]=useState('')
+  const shown=deals.filter(d=>!q.trim()||d.area.toLowerCase().includes(q.trim().toLowerCase())||d.item.toLowerCase().includes(q.trim().toLowerCase()))
   return <main>
     <header className="nav"><a className="brand" href="#top">SurplusScout</a><nav><a href="#deals">Deals</a><a href="#areas">Areas</a><a href="#sellers">Sell surplus</a></nav><a className="btn small" href="https://wa.me/2349133227445?text=Hi%20SurplusScout%2C%20I%20want%20surplus%20deals%20near%20me">WhatsApp</a></header>
 
     <section className="hero" id="top">
       <img className="hero-img" src="./images/hero-market.webp" alt="Lagos market stall at golden hour with bread, oranges and greens" fetchPriority="high"/>
-      <Scene/>
       <div className="hero-copy">
         <p className="kicker">Lagos · golden hour</p>
         <h1>Food rescued<br/>before nightfall.</h1>
         <p className="lede">Bakeries, restaurants and market stalls list surplus before closing. You scout it, reserve it, pick it up for less.</p>
-        <form className="search" onSubmit={e=>e.preventDefault()}>
+        <form className="search" onSubmit={e=>{e.preventDefault();document.getElementById('deals').scrollIntoView({behavior:'smooth'})}}>
           <label className="sr" htmlFor="q">Search your area</label>
-          <input id="q" placeholder="Try Ikeja, Yaba, Lekki…"/>
-          <a className="btn" href="#deals">Scout deals</a>
+          <input id="q" value={q} onChange={e=>setQ(e.target.value)} placeholder="Try Ikeja, Yaba, Lekki…"/>
+          <button className="btn" type="submit">Scout deals</button>
         </form>
+        <div className="chips">{['All','Ikeja','Yaba','Lekki','Surulere'].map(a=><button key={a} type="button" className={'chip'+((q===a||(a==='All'&&!q))?' on':'')} onClick={()=>{setQ(a==='All'?'':a);document.getElementById('deals').scrollIntoView({behavior:'smooth'})}}>{a}</button>)}</div>
         <p className="note">Demo experience. Deals below are sample listings, clearly labelled.</p>
       </div>
       <div className="scrollcue" aria-hidden="true">Scroll the film ↓</div>
@@ -110,16 +112,25 @@ function App(){
       <h2>Tonight's sample deals</h2>
       <Countdown/>
       <div className="grid">
-        {deals.map(d=><article className="card" key={d.area}>
+        {shown.map(d=><article className="card" key={d.area}>
           <span className="tag">SAMPLE</span><p className="area">{d.area}</p><h3>{d.item}</h3>
           <p className="price"><s>{d.was}</s> {d.now}</p><p>{d.left} · {d.time}</p>
           <a className="btn ghost" href={`https://wa.me/2349133227445?text=${encodeURIComponent('Hi SurplusScout, I want the '+d.item+' in '+d.area)}`}>Reserve on WhatsApp</a>
         </article>)}
       </div>
+      {shown.length===0&&<p className="empty">No sample deals in “{q}” yet. Try Ikeja, Yaba, Lekki or Surulere, or <a href="https://wa.me/2349133227445?text=Hi%20SurplusScout%2C%20please%20add%20my%20area">ask us to add your area on WhatsApp</a>.</p>}
+      {q&&shown.length>0&&<p className="empty">Showing {shown.length} sample deal{shown.length>1?'s':''} for “{q}”. <button type="button" className="linkbtn" onClick={()=>setQ('')}>Show all areas</button></p>}
     </section>
 
     <section className="section darksec" id="areas">
       <p className="kicker">Scene three · map flight</p><h2>One city, four pickup runs</h2>
+      <svg className="lagosmap" viewBox="0 0 800 420" role="img" aria-label="Stylised map of Lagos showing Ikeja, Yaba, Surulere and Lekki pickup areas">
+        <path d="M40 300 C180 260 260 320 400 285 C540 250 620 300 760 265 L760 420 L40 420 Z" fill="#123524"/>
+        <path d="M40 315 C200 285 330 330 470 300 C590 275 680 305 760 285" fill="none" stroke="#2f7d5b" strokeWidth="10" strokeLinecap="round" opacity=".7"/>
+        <path d="M150 110 C260 160 330 150 420 205 C520 265 610 240 690 285" fill="none" stroke="#f59e0b" strokeWidth="4" strokeDasharray="10 8" strokeLinecap="round"/>
+        {[['Ikeja',150,110],['Yaba',420,205],['Surulere',330,250],['Lekki',690,285]].map(([a,x,y],i)=><g key={a}><circle cx={x} cy={y} r="26" fill="#16a34a" stroke="#fbbf24" strokeWidth="4"/><text x={x} y={y+7} textAnchor="middle" fontSize="22" fontWeight="900" fill="#fff">{i+1}</text><text x={x} y={y-40} textAnchor="middle" fontSize="26" fontWeight="900" fill="#fff7e8">{a}</text></g>)}
+        <text x="400" y="385" textAnchor="middle" fontSize="20" fill="#a7d7bb">Lagos Lagoon</text>
+      </svg>
       <ol className="route">{['Ikeja','Yaba','Lekki','Surulere'].map((a,i)=><li key={a}><span>{i+1}</span>{a}</li>)}</ol>
       <p className="lede">The camera cranes up from the stall and flies the route your dinner takes home. New areas join as sellers list surplus.</p>
     </section>
