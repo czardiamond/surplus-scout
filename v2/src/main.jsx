@@ -69,6 +69,18 @@ function App(){
     const onStore=e=>{ if(e.key==='ss-listings') setExtra(load('listings',[])) }
     addEventListener('storage',onStore)
     return ()=>{ if(bc) bc.close(); removeEventListener('storage',onStore) } },[])
+  useEffect(()=>{
+    const pages={home:['top','impact','deals','map','areas','bot'],reserved:['reserved'],sell:['sellers','dashboard','leaderboard'],profile:['profile'],admin:['profile'],terms:['legal','faq']}
+    const apply=()=>{
+      const r=(location.hash.replace('#/','').split('/')[0])||'home'
+      const page=pages[r]?r:'home'
+      const show=new Set(pages[page])
+      document.querySelectorAll('main section').forEach(sec=>{ sec.style.display=show.has(sec.id)?'':'none' })
+      document.title='SurplusScout Lagos — '+(page==='home'?'Food rescued before nightfall':page[0].toUpperCase()+page.slice(1))
+      window.scrollTo(0,0)
+    }
+    apply(); addEventListener('hashchange',apply); return ()=>removeEventListener('hashchange',apply)
+  },[])
   useEffect(()=>{ if(!toast) return; const id=setTimeout(()=>setToast(''),6000); return ()=>clearTimeout(id) },[toast])
 
   const deals = useMemo(()=>[...extra,...seedDeals].map(d=>{
@@ -133,7 +145,7 @@ function App(){
   const shelter = deals.filter(d=>d.mins<30 && d.leftNow>0)
 
   return <main>
-    <header className="nav"><a className="brand" href="#top">SurplusScout</a><nav><a href="#deals">Deals</a><a href="#map">Map</a><a href="#areas">Areas</a><a href="#sellers">Sell surplus</a><a href="#impact">Impact</a></nav><a className="btn small" href={`https://wa.me/${WA}?text=${encodeURIComponent('Hi SurplusScout, I want surplus deals near me')}`}>WhatsApp</a></header>
+    <header className="nav"><a className="brand" href="#/">SurplusScout</a><nav><a href="#/">Discover</a><a href="#/reserved">Reserved</a><a href="#/sell">Sell surplus</a><a href="#/profile">Profile</a><a href="#/admin">Admin</a><a href="#/terms">Terms</a></nav><a className="btn small" href={`https://wa.me/${WA}?text=${encodeURIComponent('Hi SurplusScout, I want surplus deals near me')}`}>WhatsApp</a></header>
     {toast&&<div className="toast" role="status">{toast}</div>}
 
     <section className="hero" id="top">
@@ -384,7 +396,7 @@ function App(){
       </div>
     </section>
 
-    <section className="section">
+    <section className="section" id="faq">
       <h2>Questions</h2>
       <details><summary>Are these real deals?</summary><p>Not yet. This is a demo with sample listings so sellers and buyers can see the experience. Real listings will replace them area by area. Everything on this page works: search, near me, reserve holds, follows and seller listing.</p></details>
       <details><summary>How do I pay?</summary><p>Reserve to get a pickup code, then pay the seller at pickup, unless the seller offers another option.</p></details>
@@ -417,9 +429,9 @@ function App(){
         : <button type="button" className="btn big" onClick={()=>{reserve(detail);setDetail(null)}}>Reserve for pickup · {fmt(detail.now)}</button>}
       </div></div>}
     <nav className="bottomnav" aria-label="Main">
-      <a href="#deals" className={tab==='discover'?'on':''} onClick={()=>setTab('discover')}>🧭<span>Discover</span></a>
-      <a href="#reserved" className={tab==='reserved'?'on':''} onClick={()=>setTab('reserved')}>🧾<span>Reserved{deals.filter(d=>d.held).length?` (${deals.filter(d=>d.held).length})`:''}</span></a>
-      <a href="#sellers" className={tab==='sell'?'on':''} onClick={()=>setTab('sell')}>🏪<span>Sell</span></a>
+      <a href="#/" className={tab==='discover'?'on':''} onClick={()=>setTab('discover')}>🧭<span>Discover</span></a>
+      <a href="#/reserved" className={tab==='reserved'?'on':''} onClick={()=>setTab('reserved')}>🧾<span>Reserved{deals.filter(d=>d.held).length?` (${deals.filter(d=>d.held).length})`:''}</span></a>
+      <a href="#/sell" className={tab==='sell'?'on':''} onClick={()=>setTab('sell')}>🏪<span>Sell</span></a>
     </nav>
   </main>
 }
