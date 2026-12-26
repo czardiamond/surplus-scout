@@ -346,7 +346,13 @@ function App(){
           ? <div><p className="sellerline">Rescue profile active</p><p>{streak.count} rescues this month · {level}</p>
             <p>Following: {follows.length?follows.join(', '):'no areas yet'} · Subscriptions: {subs.length||0}</p>
             <p>Created automatically at your first reserve. No password, ever. Your WhatsApp number is your identity.</p></div>
-          : <p>No signup wall. Reserve your first bag and your profile creates itself: pickup codes, streaks, follows and subscriptions saved to it. Name and WhatsApp number only.</p>}
+          : <div><p>No signup wall. Reserve your first bag and your profile creates itself: pickup codes, streaks, follows and subscriptions saved to it. Name and WhatsApp number only.</p>
+            <button type="button" className="btn" onClick={()=>{
+              const url=import.meta.env?.VITE_SUPABASE_URL, key=import.meta.env?.VITE_SUPABASE_ANON_KEY
+              if(url&&key){ location.href=`${url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.href)}` }
+              else { const b={id:'buyer-google-'+Date.now(),created:new Date().toISOString(),rescues:0,provider:'google'}; setBuyer(b); save('buyer',b) }
+            }}>Continue with Google</button>
+            <p className="trust">Google sign-in switches on with your free Supabase keys. Until then this creates your buyer profile on this device.</p></div>}
         </article>
         <article className="card"><h3>Admin · Diamond's view</h3>
           <p>{deals.length} live listings · {deals.filter(d=>d.held).length} active holds · {extra.length} seller listings on this device</p>
